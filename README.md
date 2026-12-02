@@ -1,6 +1,7 @@
 # Deployment Guide Kit: how to use it
 
-In your own project, Claude Code prepares a production deployment in the "Deployment Guide" template format:
+In your own project, an AI coding agent (Claude Code or OpenAI Codex) prepares a production deployment in the
+"Deployment Guide" template format:
 
 - **Deployment files** in your repository: database scripts with guards and a dry run, a package check script, and
   publishing that leaves the passwords out.
@@ -8,14 +9,14 @@ In your own project, Claude Code prepares a production deployment in the "Deploy
 - **A production deployment guide** (Word and PDF) in the template, sections I to VIII.
 
 The two documents look exactly like the samples in `style-sample\`. The kit handles a new system as well as an update
-of a system already in production. Its steps are written for .NET, IIS and SQL Server; for other stacks Claude adapts
-them.
+of a system already in production. Its steps are written for .NET, IIS and SQL Server; for other stacks the agent
+adapts them.
 
 ## What you need
 
 | | For |
 |---|---|
-| Claude Code, started in your project's folder | Everything |
+| Claude Code or Codex, started in your project's folder, on Windows (Codex on Windows itself, not in WSL) | Everything |
 | Node.js 18 or later, with access to npm | Building the Word documents (the packages go to `%LOCALAPPDATA%\deployment-guide-kit`, not your repository) |
 | Microsoft Word | Filling in the Contents and saving the PDF (without Word, you do these two by hand) |
 | Your project's .NET SDK | Publishing |
@@ -29,32 +30,62 @@ server and its folder, the preparer's local package folder, the production insta
 business, application and infrastructure teams. Fill it in once; values left in `<angle brackets>` are asked for each
 time.
 
-## Two ways to run it
+## Install it with your agent (quickest)
 
-**A. As a skill (recommended)**
+Tell Claude Code or Codex: "Install the skill from https://github.com/legaspiivanjames/create-deployment-guide-skill,
+following the 'Install it with your agent' section of its README", and add your organization's defaults (package
+server, package folder, local package folder, install folders, team names), or leave them for the agent to ask about
+later.
 
-1. Copy the folder `skill\deployment-guide` to `%USERPROFILE%\.claude\skills\deployment-guide` to have it in all
-   your projects, or to `<your repository>\.claude\skills\deployment-guide` for one project (commit it to share it
-   with the team).
-2. Start Claude Code in your project and type `/deployment-guide`, or just ask, for example "Prepare the production
-   deployment guide for release 2".
+Agent, when you are asked to install this skill, do this in Windows PowerShell:
+
+1. Check `node --version` (18 or later is needed). If Node.js is missing, tell the user to install it and stop.
+2. Download `https://github.com/legaspiivanjames/create-deployment-guide-skill/archive/refs/heads/main.zip` into
+   `%TEMP%` and unpack it (Windows PowerShell needs
+   `[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12` first). Or `git clone` the
+   repository into `%TEMP%`.
+3. Copy its `skill\deployment-guide` folder into your user skills folder, replacing an older copy:
+   `%USERPROFILE%\.claude\skills\deployment-guide` if you are Claude Code,
+   `%USERPROFILE%\.agents\skills\deployment-guide` if you are Codex.
+4. In that copy, fill in `reference\company-defaults.md` with the values the user gave you. For "How the guide writes
+   the package location", write `(<package server>) (<package folder>\<FOLDER>)`. Leave the `<angle brackets>` of
+   any value you weren't given.
+5. Install the Node packages, once per PC:
+   `npm install --prefix "$env:LOCALAPPDATA\deployment-guide-kit" docx@9.15.1 jszip@3.10.2 "@xmldom/xmldom@0.9.12" xpath@0.0.36`
+6. Delete the download from `%TEMP%`. Tell the user where the skill is installed and how to start it: in Claude Code,
+   start a new session and type `/deployment-guide` in a project; in Codex, type `$deployment-guide` (Codex picks up
+   new skills by itself; restart it if the skill doesn't show).
+
+## Other ways to install it
+
+**A. Copy the skill by hand**
+
+1. Copy the folder `skill\deployment-guide` into your user skills folder, to have it in all your projects:
+   `%USERPROFILE%\.claude\skills\deployment-guide` for Claude Code, `%USERPROFILE%\.agents\skills\deployment-guide`
+   for Codex. For one project only, put it in the repository as `.claude\skills\deployment-guide` (Claude Code) or
+   `.agents\skills\deployment-guide` (Codex), and commit it to share it with the team.
+2. In your project, type `/deployment-guide` (Claude Code) or `$deployment-guide` (Codex), or just ask, for example
+   "Prepare the production deployment guide for release 2".
 
 **B. As one prompt file**
 
 1. Copy `deployment-guide-prompt.md` anywhere on your PC.
-2. Start Claude Code in your project and say: "Follow the instructions in `C:\<folder>\deployment-guide-prompt.md`".
+2. Start your agent in your project and say: "Follow the instructions in `C:\<folder>\deployment-guide-prompt.md`".
    It writes the kit's files into `%LOCALAPPDATA%\deployment-guide-kit\kit`, then works as in A. (To use your
    organization's defaults this way, fill in `reference\company-defaults.md` there after the first run.)
 
 ## What happens
 
-1. Claude reads your repository, without changing anything, and shows what it found: the components, settings,
+1. The agent reads your repository, without changing anything, and shows what it found: the components, settings,
    database scripts, jobs and external systems.
 2. It asks one round of questions, pre-filled from `company-defaults.md`: the package server and folders, the install
    folders, how the passwords reach the server, who owns what. Confirm or change each one.
 3. It shows its plan and waits until you answer "approve".
 4. It writes and tests the deployment files, builds both documents (Word runs in the background and leaves your own
    Word windows alone), checks every quoted message and step number, and tells you what is left for you.
+
+With Codex: if it asks you to approve commands that need the network (the Node packages, GitHub) or that start Word
+(the Contents and the PDF), approve them.
 
 ## What it won't do
 
@@ -65,7 +96,7 @@ time.
 ## Afterwards
 
 The documents' build scripts stay in your repository, in `<docs folder>\build\`. For a new version of the documents,
-ask Claude to update the deployment guide: it changes the build script, raises the version and rebuilds.
+ask the agent to update the deployment guide: it changes the build script, raises the version and rebuilds.
 
 ## What's in this folder
 

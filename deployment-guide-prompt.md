@@ -108,7 +108,7 @@ Read the repository and post an inventory in chat, as tables:
 
 ## 3. Decide: one round of questions
 
-Read `reference/company-defaults.md` and `reference/secrets.md`, then ask with AskUserQuestion (several questions per call; put the recommended option first). **Pre-fill each answer from `company-defaults.md`; a value still in `<angle brackets>` there is not set, so ask for it without a default. The user confirms or changes each one:**
+Read `reference/company-defaults.md` and `reference/secrets.md`, then ask the user in one round: with your question tool if you have one (AskUserQuestion in Claude Code: several questions per call, the recommended option first), otherwise in one chat message with numbered questions. **Pre-fill each answer from `company-defaults.md`; a value still in `<angle brackets>` there is not set, so ask for it without a default. The user confirms or changes each one:**
 
 | Decision | Default (confirm) |
 |---|---|

@@ -36,18 +36,33 @@ const files = walk(ROOT).filter((f) => TEXT.test(f) || path.basename(f) === '.gi
 
 // ---- 1-2. The names lists live in maintainer/private/source-names.js, which is never published: a published copy
 // has no lists, so these two checks pass there by design (export-public.js runs them, with the lists, before that).
-let FORBIDDEN = [], ORG = [];
+let FORBIDDEN = [], ORG = [], ALLOWED = [];
 try {
-  ({ FORBIDDEN, ORG } = require('./private/source-names.js'));
+  ({ FORBIDDEN, ORG, ALLOWED = [] } = require('./private/source-names.js'));
 } catch {
   console.log('No maintainer/private/source-names.js here: the name checks are skipped.');
 }
-const ORG_ALLOWED = PUBLIC ? [] : ['skill/deployment-guide/reference/company-defaults.md', 'deployment-guide-prompt.md'];
+// INSTALL-FOR-TEAMMATES.md is internal (never exported): its install block writes the organization's defaults.
+const ORG_ALLOWED = PUBLIC ? [] : ['skill/deployment-guide/reference/company-defaults.md', 'deployment-guide-prompt.md', 'INSTALL-FOR-TEAMMATES.md'];
+const installDoc = path.join(ROOT, 'INSTALL-FOR-TEAMMATES.md');
+if (fs.existsSync(installDoc)) {
+  const block = /\$defaults = @'\r?\n([\s\S]*?)\r?\n'@/.exec(fs.readFileSync(installDoc, 'utf8'));
+  const defaults = fs.readFileSync(path.join(skillDir(ROOT), 'reference', 'company-defaults.md'), 'utf8');
+  const norm = (t) => t.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+  check(!!block && norm(block[1]) === norm(defaults), 'INSTALL-FOR-TEAMMATES.md writes exactly reference/company-defaults.md');
+  // The message teammates send their agent names every default too (all rows but the derived package-location one).
+  const message = (/```text\r?\n([\s\S]*?)\r?\n```/.exec(fs.readFileSync(installDoc, 'utf8')) || [null, ''])[1];
+  const values = [...defaults.matchAll(/^\| (.+?) \| (.+?) \|\s*$/gm)]
+    .filter((m) => !/^(Setting|---|How the guide writes)/.test(m[1]))
+    .map((m) => (/`([^`]+)`/.exec(m[2]) || [null, m[2].trim()])[1]);
+  const missing = values.filter((v) => !message.includes(v));
+  check(values.length >= 7 && missing.length === 0, `the install message names every company default (${missing.length ? 'missing: ' + missing.join(', ') : values.length + ' values'})`);
+}
 const SELF = ['maintainer/private/source-names.js'];   // holds both lists
 
 for (const f of files) {
   if (SELF.includes(rel(f))) continue;
-  const text = fs.readFileSync(f, 'utf8');
+  const text = ALLOWED.reduce((t, re) => t.replace(re, ''), fs.readFileSync(f, 'utf8'));
   const hits = FORBIDDEN.filter(([re]) => re.test(text)).map(([, why]) => why);
   check(hits.length === 0, `${rel(f)} names nothing of the source project (${[...new Set(hits)].join(', ')})`);
   if (!ORG_ALLOWED.includes(rel(f))) {
