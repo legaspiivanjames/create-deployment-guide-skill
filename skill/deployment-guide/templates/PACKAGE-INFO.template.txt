@@ -1,0 +1,8 @@
+<Project> - production deployment package
+Prepared by:     <your name>
+Prepared on:     <date and time>
+Revision:        <SVN revision or git commit, from step N>
+Database backup: <DATABASE>_for_PRODUCTION_<yyyymmdd>.bak from STAGING (<STAGING database server>), finished <date and time>
+Release:         <release name>
+Guide:           Production Deployment Guide, version <n.n>
+Settings files:  production addresses; passwords blank (set on the server, guide steps <a> to <b>)

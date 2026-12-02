@@ -1,0 +1,14 @@
+{
+  "ConnectionStrings": {
+    "ExampleDb": "Server=devsql.example.com;Database=EXAMPLEDB;User ID=example_app_dev;Password=Fake-Dev-Password-123;TrustServerCertificate=True"
+  },
+  "PartnerApi": {
+    "BaseUrl": "https://dev-partner-api.example.com",
+    "Username": "exampleportal-dev",
+    "Password": "Fake-Partner-Password-456"
+  },
+  "AzureAd": {
+    "ClientId": "11111111-2222-3333-4444-555555555555",
+    "ClientSecret": "Fake-Client-Secret-789"
+  }
+}
