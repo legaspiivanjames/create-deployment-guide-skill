@@ -42,19 +42,25 @@ try {
 } catch {
   console.log('No maintainer/private/source-names.js here: the name checks are skipped.');
 }
-// INSTALL-FOR-TEAMMATES.md is internal (never exported): its install block writes the organization's defaults.
-const ORG_ALLOWED = PUBLIC ? [] : ['skill/deployment-guide/reference/company-defaults.md', 'deployment-guide-prompt.md', 'INSTALL-FOR-TEAMMATES.md'];
+// INSTALL-FOR-TEAMMATES.md (the message teammates send their agent) and INSTALL-BY-HAND.md (the PowerShell fallback)
+// are internal, never exported: they carry the organization's defaults.
+const ORG_ALLOWED = PUBLIC ? [] : ['skill/deployment-guide/reference/company-defaults.md', 'deployment-guide-prompt.md',
+  'INSTALL-FOR-TEAMMATES.md', 'INSTALL-BY-HAND.md'];
+const defaultsFile = path.join(skillDir(ROOT), 'reference', 'company-defaults.md');
+const norm = (t) => t.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+const byHand = path.join(ROOT, 'INSTALL-BY-HAND.md');
+if (fs.existsSync(byHand)) {
+  const block = /\$defaults = @'\r?\n([\s\S]*?)\r?\n'@/.exec(fs.readFileSync(byHand, 'utf8'));
+  check(!!block && norm(block[1]) === norm(fs.readFileSync(defaultsFile, 'utf8')), 'INSTALL-BY-HAND.md writes exactly reference/company-defaults.md');
+}
 const installDoc = path.join(ROOT, 'INSTALL-FOR-TEAMMATES.md');
 if (fs.existsSync(installDoc)) {
-  const block = /\$defaults = @'\r?\n([\s\S]*?)\r?\n'@/.exec(fs.readFileSync(installDoc, 'utf8'));
-  const defaults = fs.readFileSync(path.join(skillDir(ROOT), 'reference', 'company-defaults.md'), 'utf8');
-  const norm = (t) => t.replace(/\r\n/g, '\n').replace(/\n+$/, '');
-  check(!!block && norm(block[1]) === norm(defaults), 'INSTALL-FOR-TEAMMATES.md writes exactly reference/company-defaults.md');
-  // The message teammates send their agent names every default too (all rows but the derived package-location one).
+  // The message names every default, folders by their root (the part before \<PROJECT>), except the derived
+  // package-location row.
   const message = (/```text\r?\n([\s\S]*?)\r?\n```/.exec(fs.readFileSync(installDoc, 'utf8')) || [null, ''])[1];
-  const values = [...defaults.matchAll(/^\| (.+?) \| (.+?) \|\s*$/gm)]
+  const values = [...fs.readFileSync(defaultsFile, 'utf8').matchAll(/^\| (.+?) \| (.+?) \|\s*$/gm)]
     .filter((m) => !/^(Setting|---|How the guide writes)/.test(m[1]))
-    .map((m) => (/`([^`]+)`/.exec(m[2]) || [null, m[2].trim()])[1]);
+    .map((m) => (/`([^`]+)`/.exec(m[2]) || [null, m[2].trim()])[1].split('\\<')[0]);
   const missing = values.filter((v) => !message.includes(v));
   check(values.length >= 7 && missing.length === 0, `the install message names every company default (${missing.length ? 'missing: ' + missing.join(', ') : values.length + ' values'})`);
 }

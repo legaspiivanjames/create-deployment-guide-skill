@@ -32,10 +32,10 @@ time.
 
 ## Install it with your agent (quickest)
 
-Tell Claude Code or Codex: "Install the skill from https://github.com/legaspiivanjames/create-deployment-guide-skill,
-following the 'Install it with your agent' section of its README", and add your organization's defaults (package
-server, package folder, local package folder, install folders, team names), or leave them for the agent to ask about
-later.
+Tell Claude Code or Codex: "Install the skill from https://github.com/legaspiivanjames/create-deployment-guide-skill",
+and add your organization's defaults in short, for example: "Defaults: server deploy01.example.com, server folder
+E:\Packages, local folder D:\Packages, install folder D:\Apps, teams Business/Applications/Infrastructure". Without
+them, the agent asks for them when you use the skill.
 
 Agent, when you are asked to install this skill, do this in Windows PowerShell:
 
@@ -47,9 +47,11 @@ Agent, when you are asked to install this skill, do this in Windows PowerShell:
 3. Copy its `skill\deployment-guide` folder into your user skills folder, replacing an older copy:
    `%USERPROFILE%\.claude\skills\deployment-guide` if you are Claude Code,
    `%USERPROFILE%\.agents\skills\deployment-guide` if you are Codex.
-4. In that copy, fill in `reference\company-defaults.md` with the values the user gave you. For "How the guide writes
-   the package location", write `(<package server>) (<package folder>\<FOLDER>)`. Leave the `<angle brackets>` of
-   any value you weren't given.
+4. In that copy, fill in `reference\company-defaults.md` from the defaults the user gave you. Short folder names are
+   roots: package folder `<server folder>\<PROJECT>\<RELEASE>`; package location
+   `(<server>) (<server folder>\<PROJECT>\<RELEASE>\<FOLDER>)`; local package folder `<local folder>\<PROJECT>`;
+   install folders `<install folder>\<PROJECT>\<COMPONENT>\<version>`. Teams come in the order business,
+   application, infrastructure. Leave the `<angle brackets>` of any value you weren't given.
 5. Install the Node packages, once per PC:
    `npm install --prefix "$env:LOCALAPPDATA\deployment-guide-kit" docx@9.15.1 jszip@3.10.2 "@xmldom/xmldom@0.9.12" xpath@0.0.36`
 6. Delete the download from `%TEMP%`. Tell the user where the skill is installed and how to start it: in Claude Code,
